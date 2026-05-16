@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#6d4cc4" />
+<title>Ella's Bible Final Flashcards</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
+<style>
+  :root{
+    --purple:#6d4cc4; --purple-dark:#5639a8;
+    --green:#1f9d6b; --orange:#e08a2b;
+    --bg:#f4f1fb; --card:#ffffff; --ink:#2b2440; --muted:#8a82a3;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 40px;}
+  h1{font-size:1.5rem; margin:.2em 0 .1em; text-align:center;}
+  .sub{text-align:center; color:var(--muted); font-size:.9rem; margin-bottom:18px;}
+  .hide{display:none !important;}
+
+  /* progress bar */
+  .bar{height:12px; background:#e4def2; border-radius:99px; overflow:hidden; display:flex;}
+  .bar > i{display:block; height:100%;}
+  .bar .known{background:var(--green);}
+  .bar .restudy{background:var(--orange);}
+  .legend{display:flex; gap:14px; justify-content:center; font-size:.78rem; color:var(--muted); margin-top:8px;}
+  .dot{display:inline-block; width:9px; height:9px; border-radius:99px; vertical-align:middle; margin-right:4px;}
+
+  /* buttons */
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:14px; font-size:1rem;}
+  .btn{display:block; width:100%; padding:15px; font-weight:700; color:#fff; background:var(--purple); margin-top:10px; box-shadow:0 4px 12px rgba(109,76,196,.28);}
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{background:#fff; color:var(--purple); box-shadow:inset 0 0 0 2px #e0d8f3;}
+  .btn:disabled{opacity:.4; box-shadow:none;}
+
+  /* deck list */
+  .deck{background:var(--card); border-radius:16px; padding:14px 16px; margin-top:12px; box-shadow:0 2px 8px rgba(43,36,64,.06);}
+  .deck h3{margin:0 0 8px; font-size:1.02rem;}
+  .deck .meta{font-size:.78rem; color:var(--muted); margin-top:7px;}
+  .deck-play{font-size:.85rem; color:var(--purple); font-weight:700; float:right;}
+
+  .section-label{margin:24px 0 2px; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+
+  /* flashcard */
+  .stage{perspective:1400px; margin-top:14px;}
+  .flip{position:relative; width:100%; min-height:62dvh; transition:transform .5s; transform-style:preserve-3d; cursor:pointer;}
+  .flip.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:var(--card); border-radius:22px; padding:26px 22px;
+    display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+    box-shadow:0 8px 26px rgba(43,36,64,.13);
+  }
+  .face .tag{position:absolute; top:14px; left:0; right:0; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--purple); font-weight:700;}
+  .face .hint{position:absolute; bottom:16px; left:0; right:0; font-size:.78rem; color:var(--muted);}
+  .face .qtext{font-size:1.32rem; line-height:1.45; font-weight:600;}
+  .back{transform:rotateY(180deg); background:#faf8ff;}
+  .back .qsmall{font-size:.92rem; color:var(--muted); margin-bottom:14px; line-height:1.4;}
+  .back .atext{font-size:1.18rem; line-height:1.5;}
+
+  .markrow{display:flex; gap:10px; margin-top:14px;}
+  .markrow button{flex:1; padding:16px 8px; font-weight:700; color:#fff;}
+  .mark-known{background:var(--green);}
+  .mark-restudy{background:var(--orange);}
+
+  .topbar{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .topbar .count{margin-left:auto; font-size:.86rem; color:var(--muted); font-weight:600;}
+  .iconbtn{background:#fff; color:var(--purple); border-radius:12px; padding:9px 13px; font-weight:700; font-size:.85rem; box-shadow:0 2px 6px rgba(43,36,64,.08);}
+
+  .status-pill{display:inline-block; font-size:.74rem; font-weight:700; padding:3px 9px; border-radius:99px; margin-top:10px;}
+  .pill-known{background:#dcf3e9; color:var(--green);}
+  .pill-restudy{background:#fbe9d2; color:var(--orange);}
+
+  /* done screen */
+  .done{background:var(--card); border-radius:20px; padding:30px 22px; text-align:center; margin-top:30px; box-shadow:0 4px 14px rgba(43,36,64,.08);}
+  .done .big{font-size:3rem;}
+  .done h2{margin:8px 0;}
+  .foot{text-align:center; color:var(--muted); font-size:.72rem; margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HOME ===== -->
+  <div id="home">
+    <h1>📖 Bible Final Flashcards</h1>
+    <div class="sub">You've got this, Ella! 💜</div>
+
+    <div class="bar" id="homeBar"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green)"></i><span id="cKnown">0</span> known</span>
+      <span><i class="dot" style="background:var(--orange)"></i><span id="cRestudy">0</span> to restudy</span>
+      <span><i class="dot" style="background:#e4def2"></i><span id="cNew">0</span> new</span>
+    </div>
+
+    <button class="btn" id="studyAll">Study All Cards</button>
+    <button class="btn ghost" id="studyRestudy">Restudy Tricky Cards</button>
+
+    <div class="section-label">Study by topic</div>
+    <div id="deckList"></div>
+
+    <button class="btn ghost" id="resetBtn" style="margin-top:24px;">Reset my progress</button>
+    <div class="foot">Your progress saves automatically on this device.</div>
+  </div>
+
+  <!-- ===== STUDY ===== -->
+  <div id="study" class="hide">
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn">‹ Home</button>
+      <button class="iconbtn" id="shuffleBtn">🔀 Shuffle</button>
+      <span class="count" id="counter"></span>
+    </div>
+    <div class="bar" id="sessBar" style="margin-bottom:4px;"></div>
+
+    <div class="stage">
+      <div class="flip" id="flip">
+        <div class="face front">
+          <div class="tag" id="frontTag"></div>
+          <div class="qtext" id="qText"></div>
+          <div class="status-pill hide" id="statusPill"></div>
+          <div class="hint">Tap the card to see the answer</div>
+        </div>
+        <div class="face back">
+          <div class="tag">Answer</div>
+          <div>
+            <div class="qsmall" id="qSmall"></div>
+            <div class="atext" id="aText"></div>
+          </div>
+          <div class="hint">Tap to flip back</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="markrow">
+      <button class="mark-restudy" id="markRestudy">Restudy ↻</button>
+      <button class="mark-known" id="markKnown">I know this ✓</button>
+    </div>
+  </div>
+
+  <!-- ===== DONE ===== -->
+  <div id="done" class="hide">
+    <div class="done">
+      <div class="big" id="doneEmoji">🎉</div>
+      <h2 id="doneTitle">Session complete!</h2>
+      <p id="doneMsg" style="color:var(--muted);"></p>
+    </div>
+    <button class="btn" id="doneRestudy">Restudy the tricky ones</button>
+    <button class="btn ghost" id="doneHome">Back to Home</button>
+  </div>
+
+</div>
+<script>
+/* ---------- CARD DATA (from BIBLE FINAL STUDY GUIDE) ---------- */
+const CARDS = [
+  // Storyline of Scripture
+  {id:'sos1', deck:'Storyline of Scripture', q:'Where is the first mention of the gospel in the Bible? What is the context, and what is it called?', a:'Genesis 3:15 — God promises a son. This is called the redemption.'},
+  {id:'sos2', deck:'Storyline of Scripture', q:'What is the storyline of Scripture (C.F.R.R.)?', a:'Creation, Fall, Redemption, Restoration.'},
+  {id:'sos3', deck:'Storyline of Scripture', q:'What is the diagram we used for the walk of a believer? (Be ready to draw, define, and label it.)', a:'STUDY this one — review your notes and practice drawing, defining, and labeling the diagram.'},
+  {id:'sos4', deck:'Storyline of Scripture', q:'What is the cultural mandate and where is it found?', a:'Genesis 1:26-28 — God commands his people to multiply the earth.'},
+
+  // Gospel
+  {id:'gos1', deck:'Gospel', q:'What is the gospel? How is a person saved? (4 R’s)', a:'The gospel is the good news of Jesus Christ. The 4 R’s are: Recognize, Repent, Receive, Reflect.'},
+  {id:'gos2', deck:'Gospel', q:'What is your analogy for the gospel and how does it connect to the gospel of Jesus? (Evangelism Assignment)', a:'I broke my arm and the only person who could heal me was the surgeon who fixed it. Jesus is like the surgeon of our life — he is the only one who can truly save us.'},
+  {id:'gos3', deck:'Gospel', q:'Where is the Great Commission found?', a:'Matthew 28:18-20.'},
+
+  // Ephesians
+  {id:'eph1', deck:'Ephesians', q:'Who wrote the book of Ephesians, and how many chapters does it have?', a:'Paul wrote Ephesians, and it has 6 chapters.'},
+  {id:'eph2', deck:'Ephesians', q:'How is the book of Ephesians divided — chapters and themes?', a:'Chapters 1-3 = doctrine. Chapters 4-6 = application.'},
+  {id:'eph3', deck:'Ephesians', q:'Ephesians posture #1 — "Sit": where is it found and what does it mean? (Use the 3 R’s.)', a:'Sit — Ephesians 2:6 → Rest: living securely in your identity in Christ.'},
+  {id:'eph4', deck:'Ephesians', q:'Ephesians posture #2 — "Walk": where is it found and what does it mean? (Use the 3 R’s.)', a:'Walk — Ephesians 4:1 → Renew: live out and apply your life in Christ alongside others.'},
+  {id:'eph5', deck:'Ephesians', q:'Ephesians posture #3 — "Stand": where is it found and what does it mean? (Use the 3 R’s.)', a:'Stand — Ephesians 6:11 → Resist: hold fast and persevere in your faith against the devil.'},
+  {id:'eph6', deck:'Ephesians', q:'Name the three postures from Ephesians and their references, in order.', a:'Sit (2:6), Walk (4:1), Stand (6:11).'},
+  {id:'eph7', deck:'Ephesians', q:'Name the full armor of God and explain the purpose of the armor as a whole.', a:'Helmet of salvation, breastplate of righteousness, shoes of the gospel of peace, sword of the Spirit, belt of truth, shield of faith. There are 6 pieces because there are 6 chapters in Ephesians. The armor is what we use to defend ourselves against the schemes and temptations of the devil.'},
+
+  // Spiritual Disciplines — definitions
+  {id:'d_faith', deck:'Spiritual Disciplines', q:'Define and support the discipline: Faith', a:'Trusting God even when you don’t know all of the answers.'},
+  {id:'d_scripture', deck:'Spiritual Disciplines', q:'Define and support the discipline: Scripture reading', a:'Spending time reading the Bible and getting in the word of God.'},
+  {id:'d_prayer', deck:'Spiritual Disciplines', q:'Define the discipline: Prayer. And what does A.C.T.S. stand for?', a:'Prayer is our form of communication with God, where we have a direct outlet to Him. A.C.T.S. = Adoration, Confession, Thanksgiving, Supplication.'},
+  {id:'d_sabbath', deck:'Spiritual Disciplines', q:'Define and support the discipline: Sabbath', a:'The day of rest.'},
+  {id:'d_solitude', deck:'Spiritual Disciplines', q:'Define and support the discipline: Solitude', a:'Spending time alone to avoid distraction and grow in your relationship with the Lord.'},
+  {id:'d_silence', deck:'Spiritual Disciplines', q:'Define and support the discipline: Silence', a:'Being quiet in the presence of God.'},
+  {id:'d_journaling', deck:'Spiritual Disciplines', q:'Define and support the discipline: Journaling', a:'Writing to communicate and reflect with God.'},
+  {id:'d_listening', deck:'Spiritual Disciplines', q:'Define and support the discipline: Listening', a:'Paying attention to God’s directions and following them.'},
+  {id:'d_fasting', deck:'Spiritual Disciplines', q:'Define and support the discipline: Fasting', a:'Giving up something you rely on to use that extra time to spend time with the Lord.'},
+  {id:'d_worship', deck:'Spiritual Disciplines', q:'Define and support the discipline: Worship', a:'Praising God.'},
+  {id:'d_service', deck:'Spiritual Disciplines', q:'Define and support the discipline: Service', a:'Helping others and putting them before yourself (time, money, body).'},
+  {id:'d_evangelism', deck:'Spiritual Disciplines', q:'Define and support the discipline: Evangelism', a:'Sharing the gospel with others.'},
+  {id:'d_stewardship', deck:'Spiritual Disciplines', q:'Define and support the discipline: Stewardship', a:'Taking care of the gifts God has given you.'},
+  {id:'d_learning', deck:'Spiritual Disciplines', q:'Define and support the discipline: Learning', a:'Curiosity and understanding God’s creation.'},
+
+  // Review / big-picture
+  {id:'r_liturgy', deck:'Review', q:'What is a liturgy?', a:'A service with a message of God for the people.'},
+  {id:'r_maturity', deck:'Review', q:'What is Christian maturity, and who is it for?', a:'A mature and developed relationship in which you trust, obey, and worship God. It is for all believers.'},
+  {id:'r_purpose', deck:'Review', q:'What are the disciplines for, and why are they important?', a:'They help believers stay grounded in Christ and practice his character. They are what fulfill you and help you grow in your relationship with God.'},
+  {id:'r_walk', deck:'Review', q:'How and why do spiritual disciplines encourage and help your walk with the Lord?', a:'They encourage you to be more like Him.'},
+  {id:'r_verse', deck:'Review', q:'The Class Verse — know the reference and every word. How does this verse relate to spiritual disciplines?', a:'It relates because we need to delight in the things the Lord delights in. (Practice reciting the class verse reference and every word from your notes.)'},
+];
+
+/* ---------- STATE ---------- */
+const STORE = 'ella-bible-flashcards-v1';
+let status = {};
+try { status = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ status = {}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(status)); }catch(e){} }
+
+let session = [];   // array of card objects for current session
+let idx = 0;
+let lastMode = 'all';
+
+const $ = id => document.getElementById(id);
+const DECKS = [...new Set(CARDS.map(c=>c.deck))];
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  let known=0, restudy=0;
+  CARDS.forEach(c=>{
+    if(status[c.id]==='known') known++;
+    else if(status[c.id]==='restudy') restudy++;
+  });
+  const nw = CARDS.length - known - restudy;
+  $('cKnown').textContent=known; $('cRestudy').textContent=restudy; $('cNew').textContent=nw;
+  fillBar($('homeBar'), known, restudy, CARDS.length);
+  $('studyRestudy').disabled = restudy===0;
+  $('studyRestudy').textContent = restudy===0 ? 'No cards to restudy yet' : `Restudy Tricky Cards (${restudy})`;
+
+  const list = $('deckList'); list.innerHTML='';
+  DECKS.forEach(d=>{
+    const cards = CARDS.filter(c=>c.deck===d);
+    const k = cards.filter(c=>status[c.id]==='known').length;
+    const r = cards.filter(c=>status[c.id]==='restudy').length;
+    const el = document.createElement('div');
+    el.className='deck';
+    el.innerHTML = `<h3>${d} <span class="deck-play">Study ›</span></h3>
+      <div class="bar bar-${d.replace(/\W/g,'')}"></div>
+      <div class="meta">${k} known · ${r} to restudy · ${cards.length} total</div>`;
+    el.addEventListener('click', ()=>startSession(cards, 'deck'));
+    list.appendChild(el);
+    fillBar(el.querySelector('.bar'), k, r, cards.length);
+  });
+}
+function fillBar(bar, known, restudy, total){
+  const kp = total? (known/total*100):0;
+  const rp = total? (restudy/total*100):0;
+  bar.innerHTML = `<i class="known" style="width:${kp}%"></i><i class="restudy" style="width:${rp}%"></i>`;
+}
+
+/* ---------- SESSION ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function startSession(cards, mode){
+  lastMode = mode;
+  // restudy/new first, known last — helps focus on weak cards
+  const order = {restudy:0, undefined:1, null:1, known:2};
+  session = shuffle([...cards]).sort((a,b)=> (order[status[a.id]]??1) - (order[status[b.id]]??1));
+  idx = 0;
+  show('study');
+  renderCard();
+}
+function startAll(){ startSession(CARDS, 'all'); }
+function startRestudy(){
+  const cards = CARDS.filter(c=>status[c.id]==='restudy');
+  if(cards.length) startSession(cards, 'restudy');
+}
+
+function renderCard(){
+  if(idx >= session.length){ return finishSession(); }
+  const c = session[idx];
+  $('flip').classList.remove('flipped');
+  $('frontTag').textContent = c.deck;
+  $('qText').textContent = c.q;
+  $('qSmall').textContent = c.q;
+  $('aText').textContent = c.a;
+  $('counter').textContent = `${idx+1} / ${session.length}`;
+
+  const st = status[c.id];
+  const pill = $('statusPill');
+  if(st==='known'){ pill.className='status-pill pill-known'; pill.textContent='Marked: I know this'; pill.classList.remove('hide'); }
+  else if(st==='restudy'){ pill.className='status-pill pill-restudy'; pill.textContent='Marked: Restudy'; pill.classList.remove('hide'); }
+  else { pill.classList.add('hide'); }
+
+  const k = session.filter(x=>status[x.id]==='known').length;
+  const r = session.filter(x=>status[x.id]==='restudy').length;
+  fillBar($('sessBar'), k, r, session.length);
+}
+
+function mark(state){
+  const c = session[idx];
+  if(c){ status[c.id]=state; save(); }
+  idx++;
+  renderCard();
+}
+
+function finishSession(){
+  show('done');
+  const k = session.filter(x=>status[x.id]==='known').length;
+  const r = session.filter(x=>status[x.id]==='restudy').length;
+  $('doneEmoji').textContent = r===0 ? '🌟' : '💪';
+  $('doneTitle').textContent = r===0 ? 'Amazing — all known!' : 'Session complete!';
+  $('doneMsg').textContent = `You marked ${k} known and ${r} to restudy out of ${session.length} cards.`;
+  $('doneRestudy').classList.toggle('hide', r===0);
+}
+
+/* ---------- NAV ---------- */
+function show(screen){
+  ['home','study','done'].forEach(s=> $(s).classList.toggle('hide', s!==screen));
+  if(screen==='home') renderHome();
+  window.scrollTo(0,0);
+}
+
+/* ---------- EVENTS ---------- */
+$('flip').addEventListener('click', ()=> $('flip').classList.toggle('flipped'));
+$('markKnown').addEventListener('click', e=>{ e.stopPropagation(); mark('known'); });
+$('markRestudy').addEventListener('click', e=>{ e.stopPropagation(); mark('restudy'); });
+$('studyAll').addEventListener('click', startAll);
+$('studyRestudy').addEventListener('click', startRestudy);
+$('backBtn').addEventListener('click', ()=>show('home'));
+$('shuffleBtn').addEventListener('click', ()=>{ session = shuffle(session.slice(idx)); idx=0; renderCard(); });
+$('doneHome').addEventListener('click', ()=>show('home'));
+$('doneRestudy').addEventListener('click', startRestudy);
+$('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Reset all progress? This clears every "known" and "restudy" mark.')){
+    status={}; save(); renderHome();
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
